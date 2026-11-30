@@ -16,6 +16,18 @@
   var NAME = "Sound of Null";
 
   var $ = function (id) { return document.getElementById(id); };
+
+  // Passt die Seite nicht zu diesem Skript (Browser hält noch eine alte index.html),
+  // einmal frisch laden statt still zu scheitern.
+  if (!$("abspielen") || !$("weiter") || !$("laut") || !$("status") || !$("welle")) {
+    try {
+      if (!sessionStorage.getItem("sound-of-null-neu")) {
+        sessionStorage.setItem("sound-of-null-neu", "1");
+        location.replace(location.pathname + "?neu=" + Date.now());
+      }
+    } catch (e) { /* nichts */ }
+    return;
+  }
   var audio = $("audio");
   var body = document.body;
   var knopfPlay = $("abspielen");
@@ -91,14 +103,21 @@
         var dateien = (Array.isArray(d) ? d : [])
           .filter(function (x) { return x.type === "file"; })
           .map(function (x) { return { name: x.name, sha: x.sha }; });
-        if (dateien.length) sitzung(key, JSON.stringify({ zeit: Date.now(), daten: dateien }));
+        if (dateien.length) {
+          sitzung(key, JSON.stringify({ zeit: Date.now(), daten: dateien }));
+          speicher(key, JSON.stringify(dateien));   // Reserve, falls die API später streikt
+        }
         return dateien;
       })
-      .catch(function () { return null; });
+      .catch(function () {
+        // API nicht erreichbar oder Limit (60 Abrufe pro Stunde) erreicht:
+        // zuletzt bekannte Liste aus diesem Browser nehmen
+        try { return JSON.parse(speicher(key) || "null"); } catch (e) { return null; }
+      });
   }
 
   function baueListe(dateien, manifest) {
-    if (!dateien && !manifest) return null;
+    if (!dateien && !(manifest && manifest.length)) return null;
     var versteckt = {};
     (manifest || []).forEach(function (m) { if (m.versteckt) versteckt[m.datei] = true; });
     var quelle = dateien || manifest.map(function (m) { return { name: m.datei }; });
@@ -130,7 +149,8 @@
 
   var welle = (function () {
     var canvas = $("welle");
-    var ctx = canvas.getContext("2d");
+    var ctx = canvas && canvas.getContext && canvas.getContext("2d");
+    if (!ctx) return { setze: function () {} };
     var ruhig = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     var w = 0, h = 0;
     var zeit = 0, letzte = 0;
@@ -294,7 +314,7 @@
 
   Promise.all([ladeOrdner(), ladeManifest()]).then(function (e) {
     var liste = baueListe(e[0], e[1]);
-    if (liste === null) { status("Die Songs konnten nicht geladen werden. Seite in ein paar Minuten neu laden.", true); return; }
+    if (liste === null) { status("Die Songliste ist gerade nicht abrufbar (GitHub erlaubt 60 Abrufe pro Stunde). In ein paar Minuten neu laden.", true); return; }
     songs = liste;
     if (!songs.length) { status("Noch keine Songs."); return; }
     status("");

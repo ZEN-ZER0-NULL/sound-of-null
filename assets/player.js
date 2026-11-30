@@ -234,6 +234,8 @@
   // CSS-Hintergrundbild stehen.
   var verzerrung = (function () {
     var aus = { setze: function () {} };
+    var AN = false;   // vorerst abgeschaltet: Effekt war zu unruhig
+    if (!AN) return aus;
     var canvas = $("verzerrung");
     var ruhig = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     if (!canvas || ruhig) return aus;

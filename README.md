@@ -14,35 +14,35 @@
 
 ---
 
-Hier liegen die Songs von **ZEN-ZER0-NULL**, zusammen mit einem eigenen Webplayer. Der Player läuft direkt im Browser, am Rechner wie am Handy, ohne App und ohne Anmeldung.
+Hier liegen die Songs von **ZEN-ZER0-NULL**, zusammen mit einem eigenen Webplayer. Keine Playlist, keine Titel, kein Ablenken: Play drücken, zuhören. Die Songs laufen immer in zufälliger Reihenfolge, über dem Ganzen bewegen sich ruhige Wellen.
 
 ## Der Player
 
 | | |
 |---|---|
-| **Playlist** | Alle Songs auf einen Blick, Direktlink zu jedem einzelnen |
-| **Steuerung** | Zufall, Wiederholen, Lautstärke, Vor- und Zurückspulen |
-| **Handy** | Steuerung über Sperrbildschirm und Kopfhörertasten |
-| **Tastatur** | `Leertaste` Play/Pause · `←` `→` 5 s spulen · `Shift` + `←` `→` Song wechseln · `S` Zufall · `R` Wiederholen |
+| **Play / Pause** | großer Knopf in der Mitte oder `Leertaste` |
+| **Weiter** | nächster zufälliger Song, oder `→` |
+| **Lautstärke** | Regler darunter, wird gemerkt |
+| **Handy** | Steuerung auch über Sperrbildschirm und Kopfhörertasten |
 
-Gebaut aus einfachem HTML, CSS und JavaScript, ohne Abhängigkeiten, ohne Tracking und ohne Build-Schritt. Gehostet auf GitHub Pages.
+Jeder Song läuft einmal, bevor neu gemischt wird. Gebaut aus einfachem HTML, CSS und JavaScript, ohne Abhängigkeiten, ohne Tracking und ohne Build-Schritt. Gehostet auf GitHub Pages.
 
 ## Songs hinzufügen
 
 1. Den Ordner [`songs/`](songs/) öffnen.
 2. **Add file → Upload files** und die Audiodatei hineinziehen.
-3. **Commit changes**. Etwa eine Minute später ist der Song im Player.
+3. **Commit changes**. Etwa eine Minute später ist der Song im Zufallsmix.
 
-Die Reihenfolge ergibt sich aus dem Dateinamen: `01 - Titel.mp3`, `02 - Titel.mp3` und so weiter. Ein Bild mit gleichem Namen (`01 - Titel.jpg`) wird zum Cover. Formate, eigene Titel und Grenzen stehen in der [Anleitung](ANLEITUNG.md).
+Dateinamen sind egal, sie werden im Player nicht angezeigt. Formate und Grenzen stehen in der [Anleitung](ANLEITUNG.md).
 
 ## Aufbau
 
 ```
 sound-of-null/
 ├── index.html      Webplayer
-├── assets/         Aussehen, Player-Logik, Icon, Banner
-├── songs/          die Songs (mp3, m4a, ogg, wav, flac) und Cover
-├── songs.json      optional: Titel, Notizen, ausgeblendete Songs
+├── assets/         Aussehen, Player-Logik mit Wellen, Icon, Banner
+├── songs/          die Songs (mp3, m4a, ogg, wav, flac)
+├── songs.json      optional: Songs aus dem Mix nehmen
 └── ANLEITUNG.md    alles zum Pflegen
 ```
 

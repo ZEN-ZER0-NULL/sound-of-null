@@ -12,15 +12,7 @@ Der Player liest den Ordner `songs/` selbst aus. Eine Datei hochladen genügt, e
 
 ## Dateinamen
 
-Die Reihenfolge im Player folgt dem Dateinamen. Der Titel entsteht aus dem Namen ohne Endung, eine Nummer am Anfang wird weggelassen, Unterstriche werden zu Leerzeichen.
-
-| Dateiname | Titel im Player | Position |
-|---|---|---|
-| `01 - Aeterna.mp3` | Aeterna | 1 |
-| `02_Funke.m4a` | Funke | 2 |
-| `10 - Trashland.mp3` | Trashland | 10 (nicht nach 1) |
-
-**Cover:** Ein Bild mit gleichem Namen daneben legen, zum Beispiel `01 - Aeterna.jpg`. Erlaubt: jpg, png, webp. Quadratisch, 500 × 500 px reicht.
+Der Player zeigt keine Namen an und spielt immer zufällig. Dateinamen sind also nur für dich. Jeder Song läuft einmal, bevor neu gemischt wird.
 
 ## Formate
 
@@ -33,30 +25,21 @@ Die Reihenfolge im Player folgt dem Dateinamen. Der Titel entsteht aus dem Namen
 
 Grobe Größe: Ein 4-Minuten-Song als MP3 mit 320 kbit/s hat etwa 9 MB, als WAV etwa 40 MB.
 
-## Titel, Notiz, Reihenfolge ändern (optional)
+## Song aus dem Mix nehmen (optional)
 
-`songs.json` ergänzt einzelne Songs. Nur Songs, die dort eingetragen sind, ändern sich, alle anderen erscheinen wie oben beschrieben. Die Datei liegt leer bereit. Ein Eintrag sieht so aus:
+Statt zu löschen kannst du einen Song in `songs.json` ausblenden:
 
 ```json
 {
   "songs": [
-    { "datei": "01 - Aeterna.mp3", "titel": "Aeterna (Demo)", "notiz": "Aufgenommen im Winter 2026" },
     { "datei": "alt.mp3", "versteckt": true }
   ]
 }
 ```
 
-| Feld | Bedeutung |
-|---|---|
-| `datei` | Dateiname in `songs/`, exakt mit Endung und Leerzeichen |
-| `titel` | ersetzt den Titel aus dem Dateinamen |
-| `notiz` | Satz unter dem Titel |
-| `cover` | anderes Bild, Pfad relativ zu `songs/` |
-| `versteckt` | `true` blendet den Song in der Liste aus. Die Datei bleibt öffentlich abrufbar |
+`datei` ist der Dateiname in `songs/`, exakt mit Endung und Leerzeichen. Die Datei bleibt öffentlich abrufbar. Ein Komma zu viel oder zu wenig macht die Datei ungültig, dann wird sie ignoriert.
 
-Ein Komma zu viel oder zu wenig macht die Datei ungültig, dann werden die Angaben ignoriert. Prüfen geht mit jsonlint.com.
-
-## Song löschen oder umbenennen
+## Song löschen
 
 Datei in `songs/` öffnen, drei Punkte oben rechts → **Delete file** oder Stift → Name ändern. Achtung: Gelöschte Dateien bleiben im Git-Verlauf und belegen weiter Speicher (siehe unten).
 
@@ -75,7 +58,7 @@ Faustregel: Mit MP3 passen etwa 100 Songs in 1 GB. Jede neue Fassung eines Songs
 
 ## Öffentlich heißt herunterladbar
 
-Ist das Repo öffentlich, kann jede Person jeden Song herunterladen, auch ohne den Download-Knopf. Den Knopf ausblenden: in `index.html` `data-download="ja"` auf `"nein"` setzen. Das versteckt nur den Knopf, es schützt nichts.
+Das Repo ist öffentlich. Wer die Adresse einer Datei kennt oder ins Repo schaut, kann jeden Song herunterladen, auch wenn der Player keine Namen und keinen Download-Knopf zeigt. Das passt zur Lizenz CC BY 4.0.
 
 ## Lizenz ändern
 

@@ -2,89 +2,49 @@
 <html lang="de">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>Sound of Null · ZEN-ZER0-NULL</title>
-  <meta name="description" content="Songs von ZEN-ZER0-NULL zum Anhören.">
+  <meta name="description" content="Sound of Null – Musik von ZEN-ZER0-NULL. Einfach auf Play drücken.">
   <meta name="color-scheme" content="dark">
   <meta name="theme-color" content="#0c0c0c">
   <link rel="stylesheet" href="assets/style.css">
   <link rel="icon" href="assets/icon.svg" type="image/svg+xml">
 </head>
-<!--
-  Einstellungen für den Player:
-  data-owner / data-repo  GitHub-Konto und Repo-Name. Leer lassen: wird aus der Adresse
-                          (zen-zer0-null.github.io/sound-of-null/) erkannt.
-  data-download           "ja" zeigt bei jedem Song einen Download-Link, "nein" blendet ihn aus.
--->
-<body data-owner="" data-repo="" data-download="ja">
+<body>
+  <canvas id="welle" aria-hidden="true"></canvas>
+
   <header class="kopf">
     <a class="marke" href="https://github.com/ZEN-ZER0-NULL">ZEN-ZER0-<span>NULL</span></a>
     <span class="rubrik">/ sound-of-null</span>
   </header>
 
-  <main>
-    <section class="player" aria-label="Player">
-      <div class="jetzt">
-        <div class="cover" id="cover" aria-hidden="true"></div>
-        <div class="info">
-          <p class="label">Läuft gerade</p>
-          <h1 id="titel">Kein Song gewählt</h1>
-          <p id="notiz" class="notiz"></p>
-        </div>
-      </div>
+  <main class="buehne">
+    <h1 class="sr">Sound of Null</h1>
+    <div class="steuerung">
+      <button id="abspielen" class="knopf gross" type="button" aria-label="Abspielen" title="Abspielen (Leertaste)" disabled>
+        <svg class="play" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>
+        <svg class="pause" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 5h3.5v14H7zM13.5 5H17v14h-3.5z"/></svg>
+      </button>
+      <button id="weiter" class="knopf" type="button" aria-label="Nächster Song" title="Nächster Song (→)" disabled>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 5 9 7-9 7zM18 5v14"/></svg>
+      </button>
+    </div>
 
-      <div class="zeitleiste">
-        <span id="zeit" class="zeit">0:00</span>
-        <input id="position" type="range" min="0" max="1000" value="0" step="1" aria-label="Position im Song" disabled>
-        <span id="dauer" class="zeit">0:00</span>
-      </div>
+    <label class="lautstaerke">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M11 5 6 9H2v6h4l5 4zM15.5 8.5a5 5 0 0 1 0 7M19 5a10 10 0 0 1 0 14"/></svg>
+      <span class="sr">Lautstärke</span>
+      <input id="laut" type="range" min="0" max="100" value="80">
+    </label>
 
-      <div class="steuerung">
-        <button id="zufall" class="knopf klein" type="button" aria-pressed="false" title="Zufällige Reihenfolge (S)">
-          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M16 3h5v5M4 20 21 3M21 16v5h-5M15 15l6 6M4 4l5 5"/></svg>
-          <span class="sr">Zufall</span>
-        </button>
-        <button id="zurueck" class="knopf" type="button" title="Vorheriger Song (Shift + ←)">
-          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 20 9 12l10-8zM5 19V5"/></svg>
-          <span class="sr">Zurück</span>
-        </button>
-        <button id="abspielen" class="knopf gross" type="button" title="Abspielen / Pause (Leertaste)" disabled>
-          <svg class="play" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4v16l13-8z"/></svg>
-          <svg class="pause" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4h3v16H7zM14 4h3v16h-3z"/></svg>
-          <span class="sr">Abspielen</span>
-        </button>
-        <button id="weiter" class="knopf" type="button" title="Nächster Song (Shift + →)">
-          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 4 10 8-10 8zM19 5v14"/></svg>
-          <span class="sr">Weiter</span>
-        </button>
-        <button id="wiederholen" class="knopf klein" type="button" aria-pressed="false" title="Wiederholen: aus / alle / einer (R)">
-          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m17 2 4 4-4 4M3 11V9a3 3 0 0 1 3-3h15M7 22l-4-4 4-4M21 13v2a3 3 0 0 1-3 3H3"/></svg>
-          <span id="eins" class="eins" hidden>1</span>
-          <span class="sr">Wiederholen</span>
-        </button>
-      </div>
-
-      <div class="lautstaerke">
-        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M11 5 6 9H2v6h4l5 4zM15.5 8.5a5 5 0 0 1 0 7M19 5a10 10 0 0 1 0 14"/></svg>
-        <input id="laut" type="range" min="0" max="100" value="100" aria-label="Lautstärke">
-      </div>
-    </section>
-
-    <section aria-labelledby="liste-titel">
-      <div class="listenkopf">
-        <h2 id="liste-titel">Songs</h2>
-        <span id="anzahl" class="anzahl"></span>
-      </div>
-      <ol id="liste" class="liste"></ol>
-      <p id="status" class="leer">Lade Songs …</p>
-    </section>
+    <p id="status" class="status" role="status">Lade …</p>
   </main>
 
   <footer class="fuss">
-    <p>Songs von <a href="https://github.com/ZEN-ZER0-NULL">ZEN-ZER0-NULL</a> · Lizenz: <a href="https://creativecommons.org/licenses/by/4.0/deed.de" rel="license">CC BY 4.0</a> · frei nutzbar mit Namensnennung</p>
+    Musik von <a href="https://github.com/ZEN-ZER0-NULL">ZEN-ZER0-NULL</a> ·
+    <a href="https://creativecommons.org/licenses/by/4.0/deed.de" rel="license">CC BY 4.0</a>
   </footer>
 
-  <audio id="audio" preload="metadata"></audio>
+  <audio id="audio" preload="none"></audio>
   <script src="assets/player.js"></script>
 </body>
 </html>

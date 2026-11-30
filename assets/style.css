@@ -36,7 +36,7 @@ a:hover { text-decoration: underline; }
 }
 
 /* Hintergrundbild (Rückfall ohne WebGL), darüber die verzerrte Fassung und die Abdunklung */
-.hintergrund, #verzerrung, .abdunklung {
+.hintergrund, #funken, .abdunklung {
   position: fixed;
   inset: 0;
   width: 100%;
@@ -48,8 +48,19 @@ a:hover { text-decoration: underline; }
   background: url("hintergrund.jpg") 50% 35% / cover no-repeat, var(--bg);
   background: image-set(url("hintergrund.webp") type("image/webp"), url("hintergrund.jpg") type("image/jpeg")) 50% 35% / cover no-repeat, var(--bg);
 }
-#verzerrung { opacity: 0; transition: opacity 1.2s ease; }
-#verzerrung.bereit { opacity: 1; }
+/* Langsamer Zoom mit leichter Drift, eine Runde dauert 2 × 60 s */
+.hintergrund {
+  transform-origin: 60% 35%;
+  animation: zoom 60s ease-in-out infinite alternate;
+  will-change: transform;
+}
+@keyframes zoom {
+  from { transform: scale(1.02) translate3d(0, 0, 0); }
+  to   { transform: scale(1.09) translate3d(-1%, -.6%, 0); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .hintergrund { animation: none; }
+}
 .abdunklung {
   background:
     radial-gradient(ellipse 38rem 26rem at 50% 50%, rgba(12, 12, 12, .55), rgba(12, 12, 12, 0) 70%),

@@ -19,7 +19,7 @@
 
   // Passt die Seite nicht zu diesem Skript (Browser hält noch eine alte index.html),
   // einmal frisch laden statt still zu scheitern.
-  if (!$("abspielen") || !$("weiter") || !$("laut") || !$("status") || !$("welle")) {
+  if (!$("abspielen") || !$("weiter") || !$("laut") || !$("status") || !$("welle") || !$("funken")) {
     try {
       if (!sessionStorage.getItem("sound-of-null-neu")) {
         sessionStorage.setItem("sound-of-null-neu", "1");
@@ -227,123 +227,95 @@
     };
   })();
 
-  /* ---------- Verzerrtes Hintergrundbild (WebGL) ---------- */
+  /* ---------- Aufsteigende Lichtpunkte ---------- */
 
-  // Das Bild wird wie durch leicht bewegtes Wasser gezeichnet. Ohne WebGL, bei
-  // „Bewegung reduzieren“ oder wenn das Bild nicht lädt, bleibt das ruhige
-  // CSS-Hintergrundbild stehen.
-  var verzerrung = (function () {
+  // Kleine lila Funken lösen sich aus der Baumkrone und steigen langsam auf,
+  // wie die Blütenblätter im Bild. Beim Abspielen etwas mehr, bei Pause weniger.
+  // Bei „Bewegung reduzieren“ gibt es keine Funken.
+  var funken = (function () {
     var aus = { setze: function () {} };
-    var AN = false;   // vorerst abgeschaltet: Effekt war zu unruhig
-    if (!AN) return aus;
-    var canvas = $("verzerrung");
+    var canvas = $("funken");
     var ruhig = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    if (!canvas || ruhig) return aus;
-    var gl;
-    try {
-      gl = canvas.getContext("webgl", { alpha: false, antialias: false, depth: false, powerPreference: "low-power" }) ||
-           canvas.getContext("experimental-webgl");
-    } catch (e) { gl = null; }
-    if (!gl) return aus;
+    var ctx = canvas && canvas.getContext && canvas.getContext("2d");
+    if (!ctx || ruhig) return aus;
 
-    var VS = "attribute vec2 a;varying vec2 v;void main(){v=vec2(a.x+1.0,1.0-a.y)*0.5;gl_Position=vec4(a,0.0,1.0);}";
-    var FS = [
-      "precision mediump float;",
-      "uniform sampler2D bild;uniform vec2 aufl;uniform vec2 gr;uniform vec2 pos;uniform float t;uniform float s;",
-      "varying vec2 v;",
-      "void main(){",
-      "  vec2 p=v;",
-      // unten (Wolken, Wasserfälle) etwas stärker als oben
-      "  float amp=(0.0022+0.0038*s)*(0.55+0.9*smoothstep(0.25,1.0,p.y));",
-      "  vec2 d;",
-      "  d.x=0.6*sin(p.y*17.0+t*0.9)+0.4*sin(p.y*29.0-t*0.6+p.x*6.0);",
-      "  d.y=0.6*cos(p.x*13.0-t*0.7)+0.4*sin(p.x*22.0+t*0.5+p.y*8.0);",
-      "  p+=d*amp;",
-      // wie background-size: cover mit background-position
-      "  float rs=aufl.x/aufl.y, ri=gr.x/gr.y;",
-      "  vec2 sk=rs>ri?vec2(1.0,ri/rs):vec2(rs/ri,1.0);",
-      "  gl_FragColor=texture2D(bild,pos*(1.0-sk)+p*sk);",
-      "}"
-    ].join("\n");
+    var BILD_W = 2752, BILD_H = 1536;      // Maße des Hintergrundbilds
+    var KRONE = { x: 0.62, y: 0.2 };       // Mitte der Baumkrone im Bild (Anteil)
+    var w = 0, h = 0, krone = { x: 0, y: 0, r: 0 };
+    var teile = [], letzte = 0, gemalt = 0, staerke = 0, ziel = 0, guthaben = 0;
 
-    function shader(typ, quelle) {
-      var sh = gl.createShader(typ);
-      gl.shaderSource(sh, quelle);
-      gl.compileShader(sh);
-      return gl.getShaderParameter(sh, gl.COMPILE_STATUS) ? sh : null;
-    }
-    var vs = shader(gl.VERTEX_SHADER, VS), fs = shader(gl.FRAGMENT_SHADER, FS);
-    if (!vs || !fs) return aus;
-    var prog = gl.createProgram();
-    gl.attachShader(prog, vs); gl.attachShader(prog, fs); gl.linkProgram(prog);
-    if (!gl.getProgramParameter(prog, gl.LINK_STATUS)) return aus;
-    gl.useProgram(prog);
-
-    var buf = gl.createBuffer();
-    gl.bindBuffer(gl.ARRAY_BUFFER, buf);
-    gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 1, -1, -1, 1, 1, 1]), gl.STATIC_DRAW);
-    var aLoc = gl.getAttribLocation(prog, "a");
-    gl.enableVertexAttribArray(aLoc);
-    gl.vertexAttribPointer(aLoc, 2, gl.FLOAT, false, 0, 0);
-
-    var u = {};
-    ["bild", "aufl", "gr", "pos", "t", "s"].forEach(function (n) { u[n] = gl.getUniformLocation(prog, n); });
-
-    var schmal = window.matchMedia("(max-width: 800px)").matches;
-    var bild = new Image();
-    var bereit = false, zeit = 0, letzte = 0, gemalt = 0, staerke = 0, ziel = 0;
+    // ein weicher Leuchtpunkt, einmal vorgezeichnet
+    var punkt = document.createElement("canvas");
+    punkt.width = punkt.height = 32;
+    var pc = punkt.getContext("2d");
+    var g = pc.createRadialGradient(16, 16, 0, 16, 16, 16);
+    g.addColorStop(0, "rgba(245,235,255,1)");
+    g.addColorStop(0.25, "rgba(203,166,247,.8)");
+    g.addColorStop(1, "rgba(203,166,247,0)");
+    pc.fillStyle = g; pc.fillRect(0, 0, 32, 32);
 
     function groesse() {
-      // bewusst niedrige Auflösung: die Verzerrung ist weich, das spart Akku
-      var f = Math.min(window.devicePixelRatio || 1, schmal ? 1.25 : 1);
-      canvas.width = Math.round(window.innerWidth * f);
-      canvas.height = Math.round(window.innerHeight * f);
-      gl.viewport(0, 0, canvas.width, canvas.height);
-      if (bereit) male();
+      var dpr = Math.min(window.devicePixelRatio || 1, 2);
+      w = window.innerWidth; h = window.innerHeight;
+      canvas.width = Math.round(w * dpr); canvas.height = Math.round(h * dpr);
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      // gleiche Rechnung wie background-size: cover mit background-position
+      var posX = w > 800 ? 0.5 : 0.58, posY = 0.35;
+      var sk = Math.max(w / BILD_W, h / BILD_H);
+      var bw = BILD_W * sk, bh = BILD_H * sk;
+      krone.x = (w - bw) * posX + KRONE.x * bw;
+      krone.y = (h - bh) * posY + KRONE.y * bh;
+      krone.r = 0.14 * bw;
     }
 
-    function male() {
-      var breit = window.innerWidth > 800;
-      gl.uniform2f(u.aufl, canvas.width, canvas.height);
-      gl.uniform2f(u.gr, bild.naturalWidth, bild.naturalHeight);
-      gl.uniform2f(u.pos, breit ? 0.5 : 0.58, 0.35);
-      gl.uniform1f(u.t, zeit);
-      gl.uniform1f(u.s, staerke);
-      gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
+    function neu() {
+      var a = Math.random() * Math.PI * 2, d = Math.sqrt(Math.random());
+      return {
+        x: krone.x + Math.cos(a) * d * krone.r,
+        y: krone.y + Math.sin(a) * d * krone.r * 0.55,
+        vy: 8 + Math.random() * 12,                 // px pro Sekunde nach oben
+        phase: Math.random() * Math.PI * 2,
+        schwanken: 6 + Math.random() * 14,
+        groesse: 4 + Math.random() * 6,
+        alter: 0,
+        leben: 9 + Math.random() * 9
+      };
     }
 
     function schleife(jetzt) {
       requestAnimationFrame(schleife);
-      if (jetzt - gemalt < 33) return;            // höchstens ~30 Bilder pro Sekunde
+      if (jetzt - gemalt < 33) return;              // ~30 Bilder pro Sekunde reichen
       var dt = letzte ? Math.min(0.1, (jetzt - letzte) / 1000) : 0;
       letzte = jetzt; gemalt = jetzt;
       staerke += (ziel - staerke) * Math.min(1, dt * 0.6);
-      zeit += dt * (0.25 + 0.45 * staerke);
-      male();
+
+      // Funken pro Sekunde: in Pause wenige, beim Abspielen etwas mehr
+      var max = w < 600 ? 30 : 55;
+      guthaben += dt * (1.2 + 2.0 * staerke);
+      while (guthaben >= 1) { guthaben--; if (teile.length < max) teile.push(neu()); }
+
+      ctx.clearRect(0, 0, w, h);
+      ctx.globalCompositeOperation = "lighter";
+      for (var i = teile.length - 1; i >= 0; i--) {
+        var t = teile[i];
+        t.alter += dt;
+        if (t.alter > t.leben) { teile.splice(i, 1); continue; }
+        t.y -= t.vy * dt;
+        var x = t.x + Math.sin(t.phase + t.alter * 0.5) * t.schwanken;
+        var anteil = t.alter / t.leben;
+        // weich ein- und ausblenden, leichtes Flackern
+        var licht = Math.sin(Math.PI * anteil) * (0.75 + 0.25 * Math.sin(t.alter * 2.3 + t.phase));
+        ctx.globalAlpha = Math.min(1, Math.max(0, licht) * (0.7 + 0.3 * staerke));
+        var s = t.groesse * 2.2;
+        ctx.drawImage(punkt, x - s / 2, t.y - s / 2, s, s);
+      }
+      ctx.globalAlpha = 1;
+      ctx.globalCompositeOperation = "source-over";
     }
 
-    bild.onload = function () {
-      var tex = gl.createTexture();
-      gl.activeTexture(gl.TEXTURE0);
-      gl.bindTexture(gl.TEXTURE_2D, tex);
-      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
-      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
-      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
-      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
-      try {
-        gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, bild);
-      } catch (e) { return; }
-      gl.uniform1i(u.bild, 0);
-      bereit = true;
-      groesse();
-      canvas.classList.add("bereit");
-      requestAnimationFrame(schleife);
-    };
-    canvas.addEventListener("webglcontextlost", function (e) { e.preventDefault(); canvas.classList.remove("bereit"); });
     window.addEventListener("resize", groesse);
     groesse();
-    bild.src = "assets/hintergrund.webp";
-
+    requestAnimationFrame(schleife);
     return { setze: function (v) { ziel = v; } };
   })();
 
@@ -369,14 +341,14 @@
     knopfPlay.setAttribute("aria-label", "Pause");
     knopfPlay.title = "Pause (Leertaste)";
     welle.setze(1);
-    verzerrung.setze(1);
+    funken.setze(1);
   });
   audio.addEventListener("pause", function () {
     body.classList.remove("spielt");
     knopfPlay.setAttribute("aria-label", "Abspielen");
     knopfPlay.title = "Abspielen (Leertaste)";
     welle.setze(0);
-    verzerrung.setze(0);
+    funken.setze(0);
   });
   audio.addEventListener("playing", function () { fehlerInFolge = 0; status(""); });
   audio.addEventListener("ended", spieleNaechsten);

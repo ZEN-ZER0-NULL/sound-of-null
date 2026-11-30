@@ -79,7 +79,15 @@ a:hover { text-decoration: underline; }
   pointer-events: none;
 }
 
-.kopf, .buehne, .fuss { position: relative; z-index: 1; }
+.kopf, .buehne, .fuss {
+  position: relative;
+  z-index: 1;
+  transition: opacity .6s ease;
+}
+
+/* Ausgeblendete Steuerung während der Musik (siehe player.js) */
+.ruhe .kopf, .ruhe .buehne, .ruhe .fuss { opacity: 0; transition: opacity 1.8s ease; }
+.ruhe { cursor: none; }
 
 .kopf {
   display: flex;

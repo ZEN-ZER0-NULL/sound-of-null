@@ -305,6 +305,36 @@
     } catch (e) { /* nicht unterstützt */ }
   }
 
+  /* ---------- Steuerung ausblenden ---------- */
+
+  // Während der Musik blendet die Bedienung nach ein paar Sekunden ohne Eingabe aus.
+  // Maus, Touch, Tastatur oder Scrollen holen sie zurück. Ein Tipp auf die
+  // unsichtbare Fläche blendet nur ein und löst keinen Knopf aus.
+  var RUHE_MS = 4000;
+  var ruheTimer = 0;
+  var tippSchlucken = false;
+
+  function ruhig() { return body.classList.contains("ruhe"); }
+  function wach() {
+    body.classList.remove("ruhe");
+    clearTimeout(ruheTimer);
+    if (!audio.paused) ruheTimer = setTimeout(function () { body.classList.add("ruhe"); }, RUHE_MS);
+  }
+
+  document.addEventListener("pointerdown", function () { tippSchlucken = ruhig(); wach(); }, true);
+  document.addEventListener("click", function (e) {
+    if (tippSchlucken) { tippSchlucken = false; e.preventDefault(); e.stopPropagation(); }
+  }, true);
+  document.addEventListener("keydown", function (e) {
+    // Leertaste & Co. funktionieren auch bei ausgeblendeter Steuerung
+    wach();
+  }, true);
+  ["pointermove", "wheel", "focusin"].forEach(function (ev) {
+    document.addEventListener(ev, wach, { passive: true });
+  });
+  audio.addEventListener("play", wach);
+  audio.addEventListener("pause", function () { clearTimeout(ruheTimer); body.classList.remove("ruhe"); });
+
   /* ---------- Start ---------- */
 
   var v = speicher("sound-of-null-lautstaerke");

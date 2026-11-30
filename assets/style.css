@@ -228,6 +228,7 @@ a:hover { text-decoration: underline; }
 .schalter:focus-visible { outline: 2px solid var(--akzent); outline-offset: 3px; }
 
 /* Lautstärke */
+.lautstaerke[hidden] { display: none; }
 .lautstaerke {
   display: flex;
   align-items: center;

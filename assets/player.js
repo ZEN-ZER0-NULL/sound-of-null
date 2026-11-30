@@ -474,10 +474,20 @@
 
   /* ---------- Start ---------- */
 
-  var v = speicher("sound-of-null-lautstaerke");
-  if (v !== null && v !== "") laut.value = v;
-  audio.volume = laut.value / 100;
-  fuelle(laut);
+  // iPhone und iPad (alle Browser dort, auch Brave und Chrome) erlauben Webseiten nicht,
+  // die Lautstärke zu ändern. Dort den Regler ausblenden, es gelten die Tasten am Gerät.
+  var ios = /iPad|iPhone|iPod/.test(navigator.userAgent) ||
+            (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+  var probe = document.createElement("audio");
+  try { probe.volume = 0.5; } catch (e) { /* schreibgeschützt */ }
+  if (ios || Math.abs(probe.volume - 0.5) > 0.01) {
+    laut.closest(".lautstaerke").hidden = true;
+  } else {
+    var v = speicher("sound-of-null-lautstaerke");
+    if (v !== null && v !== "") laut.value = v;
+    audio.volume = laut.value / 100;
+    fuelle(laut);
+  }
 
   Promise.all([ladeOrdner(), ladeManifest()]).then(function (e) {
     var liste = baueListe(e[0], e[1]);

@@ -1,6 +1,6 @@
 # Anleitung: Songs hinzufügen
 
-Der Player liest den Ordner `songs/` selbst aus. Eine Datei hochladen genügt, eine Liste musst du nicht pflegen. Nach dem Commit dauert es etwa eine Minute, bis GitHub Pages die Datei ausliefert. Der Player merkt sich die Liste 10 Minuten pro Browser-Tab, ein neuer Tab zeigt neue Songs sofort.
+Der Player liest den Ordner `songs/` selbst aus. Eine Datei hochladen genügt, eine Liste musst du nicht pflegen. Nach dem Commit dauert es etwa eine Minute, bis GitHub Pages die Datei ausliefert. Der Player merkt sich die Liste 2 Minuten pro Browser-Tab, ein neuer Tab zeigt neue Songs sofort.
 
 ## Song hochladen (im Browser)
 

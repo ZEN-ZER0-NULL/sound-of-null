@@ -14,7 +14,11 @@
   var AUDIO = ["mp3", "m4a", "aac", "ogg", "oga", "opus", "wav", "flac", "webm"];
   var BILD = ["jpg", "jpeg", "png", "webp", "gif"];
   var ORDNER = "songs/";
-  var CACHE_MIN = 10;
+  var CACHE_MIN = 2;
+  var MIME = {
+    mp3: "audio/mpeg", m4a: "audio/mp4", aac: "audio/mp4", ogg: "audio/ogg", oga: "audio/ogg",
+    opus: "audio/ogg; codecs=opus", wav: "audio/wav", flac: "audio/flac", webm: "audio/webm"
+  };
 
   var $ = function (id) { return document.getElementById(id); };
   var audio = $("audio");
@@ -127,8 +131,9 @@
       .then(function (daten) {
         var dateien = (Array.isArray(daten) ? daten : [])
           .filter(function (d) { return d.type === "file"; })
-          .map(function (d) { return { name: d.name, groesse: d.size }; });
-        speicher("sitzung", key, JSON.stringify({ zeit: Date.now(), daten: dateien }));
+          .map(function (d) { return { name: d.name, groesse: d.size, sha: d.sha }; });
+        // leere Liste nicht merken, damit ein frischer Upload sofort erscheint
+        if (dateien.length) speicher("sitzung", key, JSON.stringify({ zeit: Date.now(), daten: dateien }));
         return dateien;
       })
       .catch(function () { return null; });
@@ -148,7 +153,7 @@
         .filter(function (d) { return AUDIO.indexOf(endung(d.name)) >= 0; })
         .sort(function (a, b) { return a.name.localeCompare(b.name, "de", { numeric: true, sensitivity: "base" }); })
         .map(function (d) {
-          return { datei: d.name, groesse: d.groesse, autoCover: bilder[basis(d.name)] };
+          return { datei: d.name, groesse: d.groesse, sha: d.sha, autoCover: bilder[basis(d.name)] };
         });
     } else if (manifest) {
       basisliste = manifest.map(function (m) { return { datei: m.datei }; });
@@ -161,7 +166,8 @@
       var cover = m.cover || s.autoCover;
       return {
         datei: s.datei,
-        url: pfad(s.datei),
+        // ?v= ändert sich mit jeder neuen Fassung der Datei und umgeht so alte Zwischenspeicher
+        url: pfad(s.datei) + (s.sha ? "?v=" + s.sha.slice(0, 8) : ""),
         titel: m.titel || titelAusDatei(s.datei),
         notiz: m.notiz || "",
         cover: cover ? pfad(cover) : "",
@@ -242,6 +248,7 @@
     var s = songs[i];
     if (!s) return;
     aktuell = i;
+    neuVersucht = -1;
     audio.src = s.url;
     el.titel.textContent = s.titel;
     el.notiz.textContent = s.notiz;
@@ -313,9 +320,35 @@
     if (wiederholen === "einer") { audio.currentTime = 0; audio.play(); return; }
     schritt(1, true);
   });
+  var neuVersucht = -1;
   audio.addEventListener("error", function () {
     if (aktuell < 0 || !audio.getAttribute("src")) return;
-    status("„" + songs[aktuell].titel + "“ ließ sich nicht abspielen. Format prüfen (MP3, M4A oder OGG laufen überall).", true);
+    var s = songs[aktuell];
+
+    // 1. Versuch: Datei frisch anfordern, falls der Zwischenspeicher von GitHub Pages
+    //    noch einen Stand vor dem Upload hält
+    if (neuVersucht !== aktuell) {
+      neuVersucht = aktuell;
+      audio.src = pfad(s.datei) + "?t=" + Date.now();
+      audio.play().catch(function () {});
+      return;
+    }
+
+    // 2. Ursache herausfinden und verständlich melden
+    var typ = MIME[endung(s.datei)];
+    if (typ && !audio.canPlayType(typ)) {
+      status("Dein Browser kann ." + endung(s.datei) + "-Dateien nicht abspielen. MP3 oder M4A laufen überall.", true);
+      return;
+    }
+    fetch(pfad(s.datei) + "?t=" + Date.now(), { method: "HEAD", cache: "no-store" })
+      .then(function (r) {
+        if (r.status === 404) {
+          status("„" + s.titel + "“ ist gerade erst hochgeladen und noch nicht veröffentlicht. In 1–2 Minuten neu laden.", true);
+        } else {
+          status("„" + s.titel + "“ ließ sich nicht abspielen (Fehler " + (audio.error ? audio.error.code : "?") + "). Datei eventuell beschädigt, als MP3 oder M4A neu exportieren.", true);
+        }
+      })
+      .catch(function () { status("„" + s.titel + "“ ließ sich nicht laden. Internetverbindung prüfen.", true); });
   });
   audio.addEventListener("playing", function () { if (el.status.classList.contains("fehler")) status(""); });
 

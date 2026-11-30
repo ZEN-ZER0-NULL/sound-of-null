@@ -227,6 +227,124 @@
     };
   })();
 
+  /* ---------- Verzerrtes Hintergrundbild (WebGL) ---------- */
+
+  // Das Bild wird wie durch leicht bewegtes Wasser gezeichnet. Ohne WebGL, bei
+  // „Bewegung reduzieren“ oder wenn das Bild nicht lädt, bleibt das ruhige
+  // CSS-Hintergrundbild stehen.
+  var verzerrung = (function () {
+    var aus = { setze: function () {} };
+    var canvas = $("verzerrung");
+    var ruhig = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    if (!canvas || ruhig) return aus;
+    var gl;
+    try {
+      gl = canvas.getContext("webgl", { alpha: false, antialias: false, depth: false, powerPreference: "low-power" }) ||
+           canvas.getContext("experimental-webgl");
+    } catch (e) { gl = null; }
+    if (!gl) return aus;
+
+    var VS = "attribute vec2 a;varying vec2 v;void main(){v=vec2(a.x+1.0,1.0-a.y)*0.5;gl_Position=vec4(a,0.0,1.0);}";
+    var FS = [
+      "precision mediump float;",
+      "uniform sampler2D bild;uniform vec2 aufl;uniform vec2 gr;uniform vec2 pos;uniform float t;uniform float s;",
+      "varying vec2 v;",
+      "void main(){",
+      "  vec2 p=v;",
+      // unten (Wolken, Wasserfälle) etwas stärker als oben
+      "  float amp=(0.0022+0.0038*s)*(0.55+0.9*smoothstep(0.25,1.0,p.y));",
+      "  vec2 d;",
+      "  d.x=0.6*sin(p.y*17.0+t*0.9)+0.4*sin(p.y*29.0-t*0.6+p.x*6.0);",
+      "  d.y=0.6*cos(p.x*13.0-t*0.7)+0.4*sin(p.x*22.0+t*0.5+p.y*8.0);",
+      "  p+=d*amp;",
+      // wie background-size: cover mit background-position
+      "  float rs=aufl.x/aufl.y, ri=gr.x/gr.y;",
+      "  vec2 sk=rs>ri?vec2(1.0,ri/rs):vec2(rs/ri,1.0);",
+      "  gl_FragColor=texture2D(bild,pos*(1.0-sk)+p*sk);",
+      "}"
+    ].join("\n");
+
+    function shader(typ, quelle) {
+      var sh = gl.createShader(typ);
+      gl.shaderSource(sh, quelle);
+      gl.compileShader(sh);
+      return gl.getShaderParameter(sh, gl.COMPILE_STATUS) ? sh : null;
+    }
+    var vs = shader(gl.VERTEX_SHADER, VS), fs = shader(gl.FRAGMENT_SHADER, FS);
+    if (!vs || !fs) return aus;
+    var prog = gl.createProgram();
+    gl.attachShader(prog, vs); gl.attachShader(prog, fs); gl.linkProgram(prog);
+    if (!gl.getProgramParameter(prog, gl.LINK_STATUS)) return aus;
+    gl.useProgram(prog);
+
+    var buf = gl.createBuffer();
+    gl.bindBuffer(gl.ARRAY_BUFFER, buf);
+    gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 1, -1, -1, 1, 1, 1]), gl.STATIC_DRAW);
+    var aLoc = gl.getAttribLocation(prog, "a");
+    gl.enableVertexAttribArray(aLoc);
+    gl.vertexAttribPointer(aLoc, 2, gl.FLOAT, false, 0, 0);
+
+    var u = {};
+    ["bild", "aufl", "gr", "pos", "t", "s"].forEach(function (n) { u[n] = gl.getUniformLocation(prog, n); });
+
+    var schmal = window.matchMedia("(max-width: 800px)").matches;
+    var bild = new Image();
+    var bereit = false, zeit = 0, letzte = 0, gemalt = 0, staerke = 0, ziel = 0;
+
+    function groesse() {
+      // bewusst niedrige Auflösung: die Verzerrung ist weich, das spart Akku
+      var f = Math.min(window.devicePixelRatio || 1, schmal ? 1.25 : 1);
+      canvas.width = Math.round(window.innerWidth * f);
+      canvas.height = Math.round(window.innerHeight * f);
+      gl.viewport(0, 0, canvas.width, canvas.height);
+      if (bereit) male();
+    }
+
+    function male() {
+      var breit = window.innerWidth > 800;
+      gl.uniform2f(u.aufl, canvas.width, canvas.height);
+      gl.uniform2f(u.gr, bild.naturalWidth, bild.naturalHeight);
+      gl.uniform2f(u.pos, breit ? 0.5 : 0.58, 0.35);
+      gl.uniform1f(u.t, zeit);
+      gl.uniform1f(u.s, staerke);
+      gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
+    }
+
+    function schleife(jetzt) {
+      requestAnimationFrame(schleife);
+      if (jetzt - gemalt < 33) return;            // höchstens ~30 Bilder pro Sekunde
+      var dt = letzte ? Math.min(0.1, (jetzt - letzte) / 1000) : 0;
+      letzte = jetzt; gemalt = jetzt;
+      staerke += (ziel - staerke) * Math.min(1, dt * 0.6);
+      zeit += dt * (0.25 + 0.45 * staerke);
+      male();
+    }
+
+    bild.onload = function () {
+      var tex = gl.createTexture();
+      gl.activeTexture(gl.TEXTURE0);
+      gl.bindTexture(gl.TEXTURE_2D, tex);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+      try {
+        gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, bild);
+      } catch (e) { return; }
+      gl.uniform1i(u.bild, 0);
+      bereit = true;
+      groesse();
+      canvas.classList.add("bereit");
+      requestAnimationFrame(schleife);
+    };
+    canvas.addEventListener("webglcontextlost", function (e) { e.preventDefault(); canvas.classList.remove("bereit"); });
+    window.addEventListener("resize", groesse);
+    groesse();
+    bild.src = schmal ? "assets/hintergrund-1280.webp" : "assets/hintergrund.webp";
+
+    return { setze: function (v) { ziel = v; } };
+  })();
+
   /* ---------- Abspielen ---------- */
 
   function spieleNaechsten() {
@@ -249,12 +367,14 @@
     knopfPlay.setAttribute("aria-label", "Pause");
     knopfPlay.title = "Pause (Leertaste)";
     welle.setze(1);
+    verzerrung.setze(1);
   });
   audio.addEventListener("pause", function () {
     body.classList.remove("spielt");
     knopfPlay.setAttribute("aria-label", "Abspielen");
     knopfPlay.title = "Abspielen (Leertaste)";
     welle.setze(0);
+    verzerrung.setze(0);
   });
   audio.addEventListener("playing", function () { fehlerInFolge = 0; status(""); });
   audio.addEventListener("ended", spieleNaechsten);

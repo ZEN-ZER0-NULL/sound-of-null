@@ -58,9 +58,26 @@ a:hover { text-decoration: underline; }
   from { transform: scale(1.02) translate3d(0, 0, 0); }
   to   { transform: scale(1.09) translate3d(-1%, -.6%, 0); }
 }
-@media (prefers-reduced-motion: reduce) {
-  .hintergrund { animation: none; }
+.ohne-zoom .hintergrund { animation: none; transform: scale(1.02); }
+
+/* Atmendes Licht: leuchtende Stellen (Baum, Fenster, Brücke) werden im Atemtempo
+   heller und wieder dunkler. Liegt im Hintergrund-Element und zoomt deshalb mit. */
+.hintergrund::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: url("leuchten.jpg") 50% 35% / cover no-repeat;
+  mix-blend-mode: screen;
+  opacity: 0;
+  animation: licht 10s ease-in-out infinite;
+  will-change: opacity;
 }
+@keyframes licht {
+  0%, 100% { opacity: .04; }
+  45% { opacity: .42; }
+  55% { opacity: .42; }
+}
+.ohne-licht .hintergrund::after { animation: none; opacity: 0; }
 .abdunklung {
   background:
     radial-gradient(ellipse 38rem 26rem at 50% 50%, rgba(12, 12, 12, .55), rgba(12, 12, 12, 0) 70%),
@@ -72,6 +89,7 @@ a:hover { text-decoration: underline; }
     background: url("hintergrund.jpg") 58% 35% / cover no-repeat, var(--bg);
     background: image-set(url("hintergrund.webp") type("image/webp"), url("hintergrund.jpg") type("image/jpeg")) 58% 35% / cover no-repeat, var(--bg);
   }
+  .hintergrund::after { background-position: 58% 35%; }
   .abdunklung {
     background:
       radial-gradient(ellipse 22rem 18rem at 50% 50%, rgba(12, 12, 12, .6), rgba(12, 12, 12, 0) 70%),
@@ -176,6 +194,39 @@ a:hover { text-decoration: underline; }
   70%, 100% { transform: scale(1.35); opacity: 0; }
 }
 
+/* Schalter für die Animationen */
+.effekte {
+  display: flex;
+  gap: .75rem;
+  margin: -.5rem 0 0;
+  padding: 0;
+  list-style: none;
+}
+.schalter {
+  display: grid;
+  place-items: center;
+  width: 2.5rem;
+  height: 2.5rem;
+  padding: 0;
+  border: 1px solid rgba(255, 255, 255, .12);
+  border-radius: 50%;
+  color: var(--grau);
+  background: rgba(12, 12, 12, .45);
+  cursor: pointer;
+  transition: color .2s, border-color .2s, background-color .2s;
+}
+.schalter svg {
+  width: 1.1rem; height: 1.1rem;
+  fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round;
+}
+.schalter:hover { color: var(--text); border-color: rgba(255, 255, 255, .25); }
+.schalter[aria-pressed="true"] {
+  color: var(--akzent);
+  border-color: rgba(203, 166, 247, .5);
+  background: rgba(203, 166, 247, .12);
+}
+.schalter:focus-visible { outline: 2px solid var(--akzent); outline-offset: 3px; }
+
 /* Lautstärke */
 .lautstaerke {
   display: flex;
@@ -233,3 +284,5 @@ input[type="range"]:focus-visible { outline: 2px solid var(--akzent); outline-of
 @media (prefers-reduced-motion: reduce) {
   .spielt .knopf.gross::after { animation: none; }
 }
+
+.ohne-wellen #welle, .ohne-funken #funken { display: none; }

@@ -14,7 +14,7 @@
 
 ---
 
-Hier liegen die Songs von **ZEN-ZER0-NULL**, zusammen mit einem eigenen Webplayer. Keine Playlist, keine Titel, kein Ablenken: Play drücken, zuhören. Die Songs laufen immer in zufälliger Reihenfolge, über dem Ganzen bewegen sich ruhige Wellen.
+Hier liegen die Songs von **ZEN-ZER0-NULL**, zusammen mit einem eigenen Webplayer. Keine Playlist, keine Titel, kein Ablenken: Play drücken, zuhören. Die Songs laufen immer in zufälliger Reihenfolge, im Hintergrund zoomt das Bild langsam, Licht atmet, Funken steigen auf und Wellen ziehen vorbei. Nach ein paar Sekunden ohne Eingabe blendet die Bedienung aus.
 
 ## Der Player
 
@@ -24,6 +24,7 @@ Hier liegen die Songs von **ZEN-ZER0-NULL**, zusammen mit einem eigenen Webplaye
 | **Weiter** | nächster zufälliger Song, oder `→` |
 | **Lautstärke** | Regler darunter, wird gemerkt |
 | **Handy** | Steuerung auch über Sperrbildschirm und Kopfhörertasten |
+| **Animationen** | Zoom, Lichtpunkte, atmendes Licht und Wellen einzeln an- und ausschaltbar, die Wahl wird gemerkt |
 
 Jeder Song läuft einmal, bevor neu gemischt wird. Gebaut aus einfachem HTML, CSS und JavaScript, ohne Abhängigkeiten, ohne Tracking und ohne Build-Schritt. Gehostet auf GitHub Pages.
 

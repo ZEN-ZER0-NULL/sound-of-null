@@ -150,9 +150,8 @@
   var welle = (function () {
     var canvas = $("welle");
     var ctx = canvas && canvas.getContext && canvas.getContext("2d");
-    if (!ctx) return { setze: function () {} };
-    var ruhig = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    var w = 0, h = 0;
+    if (!ctx) return { setze: function () {}, aktiv: function () {} };
+    var w = 0, h = 0, laeuft = false, rafId = 0;
     var zeit = 0, letzte = 0;
     var staerke = 0;   // 0 = Pause, 1 = spielt (weich übergeblendet)
     var ziel = 0;
@@ -208,7 +207,8 @@
 
     var gemalt = 0;
     function schleife(jetzt) {
-      requestAnimationFrame(schleife);
+      if (!laeuft) return;
+      rafId = requestAnimationFrame(schleife);
       if (jetzt - gemalt < 33) return;            // ~30 Bilder pro Sekunde reichen für ruhige Wellen
       gemalt = jetzt;
       var dt = letzte ? Math.min(0.1, (jetzt - letzte) / 1000) : 0;
@@ -220,12 +220,14 @@
 
     window.addEventListener("resize", groesse);
     groesse();
-    if (!ruhig) requestAnimationFrame(schleife);
 
     return {
-      setze: function (v) {
-        ziel = v;
-        if (ruhig) { staerke = v; zeichne(); }   // ohne Bewegung: nur Zustand wechseln
+      setze: function (v) { ziel = v; },
+      aktiv: function (an) {
+        if (an === laeuft) return;
+        laeuft = an; letzte = 0;
+        if (an) rafId = requestAnimationFrame(schleife);
+        else { cancelAnimationFrame(rafId); ctx.clearRect(0, 0, w, h); }
       }
     };
   })();
@@ -234,13 +236,11 @@
 
   // Kleine lila Funken lösen sich aus der Baumkrone und steigen langsam auf,
   // wie die Blütenblätter im Bild. Beim Abspielen etwas mehr, bei Pause weniger.
-  // Bei „Bewegung reduzieren“ gibt es keine Funken.
   var funken = (function () {
-    var aus = { setze: function () {} };
     var canvas = $("funken");
-    var ruhig = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     var ctx = canvas && canvas.getContext && canvas.getContext("2d");
-    if (!ctx || ruhig) return aus;
+    if (!ctx) return { setze: function () {}, aktiv: function () {} };
+    var laeuft = false, rafId = 0;
 
     var BILD_W = 2752, BILD_H = 1536;      // Maße des Hintergrundbilds
     var KRONE = { x: 0.62, y: 0.2 };       // Mitte der Baumkrone im Bild (Anteil)
@@ -286,7 +286,8 @@
     }
 
     function schleife(jetzt) {
-      requestAnimationFrame(schleife);
+      if (!laeuft) return;
+      rafId = requestAnimationFrame(schleife);
       if (jetzt - gemalt < 33) return;              // ~30 Bilder pro Sekunde reichen
       var dt = letzte ? Math.min(0.1, (jetzt - letzte) / 1000) : 0;
       letzte = jetzt; gemalt = jetzt;
@@ -318,8 +319,47 @@
 
     window.addEventListener("resize", groesse);
     groesse();
-    requestAnimationFrame(schleife);
-    return { setze: function (v) { ziel = v; } };
+    return {
+      setze: function (v) { ziel = v; },
+      aktiv: function (an) {
+        if (an === laeuft) return;
+        laeuft = an; letzte = 0;
+        if (an) rafId = requestAnimationFrame(schleife);
+        else { cancelAnimationFrame(rafId); teile = []; ctx.clearRect(0, 0, w, h); }
+      }
+    };
+  })();
+
+  /* ---------- Schalter für die Animationen ---------- */
+
+  // Jede Animation lässt sich einzeln an- und ausschalten, die Wahl merkt sich der Browser.
+  // Bei „Bewegung reduzieren“ im System sind anfangs alle aus.
+  (function () {
+    var reduziert = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    var stand = { zoom: !reduziert, funken: !reduziert, licht: !reduziert, wellen: !reduziert };
+    try {
+      var gemerkt = JSON.parse(speicher("sound-of-null-effekte") || "null");
+      if (gemerkt) Object.keys(stand).forEach(function (k) { if (typeof gemerkt[k] === "boolean") stand[k] = gemerkt[k]; });
+    } catch (e) { /* Standard */ }
+
+    var knoepfe = document.querySelectorAll(".schalter[data-effekt]");
+    function anwenden() {
+      Object.keys(stand).forEach(function (k) { body.classList.toggle("ohne-" + k, !stand[k]); });
+      welle.aktiv(stand.wellen);
+      funken.aktiv(stand.funken);
+      Array.prototype.forEach.call(knoepfe, function (b) {
+        b.setAttribute("aria-pressed", String(!!stand[b.dataset.effekt]));
+      });
+    }
+    Array.prototype.forEach.call(knoepfe, function (b) {
+      b.addEventListener("click", function () {
+        var k = b.dataset.effekt;
+        stand[k] = !stand[k];
+        speicher("sound-of-null-effekte", JSON.stringify(stand));
+        anwenden();
+      });
+    });
+    anwenden();
   })();
 
   /* ---------- Abspielen ---------- */

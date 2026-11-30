@@ -7,12 +7,15 @@
   <meta name="description" content="Sound of Null – Musik von ZEN-ZER0-NULL. Einfach auf Play drücken.">
   <meta name="color-scheme" content="dark">
   <meta name="theme-color" content="#0c0c0c">
-  <link rel="stylesheet" href="assets/style.css?v=20261130j">
+  <link rel="stylesheet" href="assets/style.css?v=20261130k">
   <link rel="preload" as="image" href="assets/hintergrund.webp">
   <link rel="icon" href="assets/icon.svg" type="image/svg+xml">
 </head>
 <body>
-  <div class="hintergrund" aria-hidden="true"></div>
+  <div class="hintergrund" aria-hidden="true">
+    <i class="ebene fenster-1"></i><i class="ebene fenster-2"></i>
+    <i class="ebene glitzer-1"></i><i class="ebene glitzer-2"></i><i class="ebene glitzer-3"></i>
+  </div>
   <div class="abdunklung" aria-hidden="true"></div>
   <canvas id="funken" aria-hidden="true"></canvas>
   <canvas id="welle" aria-hidden="true"></canvas>
@@ -44,10 +47,10 @@
       <li><button class="schalter" type="button" data-effekt="zoom" aria-pressed="true" title="Zoom an/aus">
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7"/></svg>
         <span class="sr">Zoom</span></button></li>
-      <li><button class="schalter" type="button" data-effekt="funken" aria-pressed="true" title="Lichtpunkte an/aus">
+      <li><button class="schalter" type="button" data-effekt="funken" aria-pressed="true" title="Lichtpunkte und Glitzern an/aus">
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v4M12 17v4M3 12h4M17 12h4M6 6l2.5 2.5M15.5 15.5 18 18M18 6l-2.5 2.5M8.5 15.5 6 18"/></svg>
         <span class="sr">Lichtpunkte</span></button></li>
-      <li><button class="schalter" type="button" data-effekt="licht" aria-pressed="true" title="Atmendes Licht an/aus">
+      <li><button class="schalter" type="button" data-effekt="licht" aria-pressed="true" title="Atmendes Licht und Fenster an/aus">
         <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><circle cx="12" cy="12" r="8.5" stroke-dasharray="2 3"/></svg>
         <span class="sr">Atmendes Licht</span></button></li>
       <li><button class="schalter" type="button" data-effekt="wellen" aria-pressed="true" title="Wellen an/aus">
@@ -64,6 +67,6 @@
   </footer>
 
   <audio id="audio" preload="none"></audio>
-  <script src="assets/player.js?v=20261130j"></script>
+  <script src="assets/player.js?v=20261130k"></script>
 </body>
 </html>

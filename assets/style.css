@@ -78,6 +78,53 @@ a:hover { text-decoration: underline; }
   55% { opacity: .42; }
 }
 .ohne-licht .hintergrund::after { animation: none; opacity: 0; }
+
+/* Flackernde Fenster und glitzernde Wasserfälle: je eine Leuchtmaske pro Ebene,
+   nur die Deckkraft wird animiert. Das erledigt die Grafikeinheit, der
+   Prozessor bleibt frei (wichtig fürs iPhone). */
+.ebene {
+  position: absolute;
+  inset: 0;
+  background: 50% 35% / cover no-repeat;
+  mix-blend-mode: screen;
+  opacity: 0;
+  will-change: opacity;
+}
+.fenster-1 { background-image: url("fenster-1.jpg"); animation: flackern-a 5.3s linear infinite; }
+.fenster-2 { background-image: url("fenster-2.jpg"); animation: flackern-b 7.1s linear infinite; }
+.glitzer-1 { background-image: url("glitzer-1.jpg"); animation: glitzern 2.6s ease-in-out infinite; }
+.glitzer-2 { background-image: url("glitzer-2.jpg"); animation: glitzern 3.1s ease-in-out -1.1s infinite; }
+.glitzer-3 { background-image: url("glitzer-3.jpg"); animation: glitzern 3.7s ease-in-out -2.3s infinite; }
+
+/* wie Kerzenlicht: meist ruhig, ab und zu ein kurzes Zucken */
+@keyframes flackern-a {
+  0%, 100% { opacity: .55; }
+  8% { opacity: .7; }
+  10% { opacity: .3; }
+  12% { opacity: .65; }
+  35% { opacity: .5; }
+  52% { opacity: .75; }
+  54% { opacity: .35; }
+  57% { opacity: .7; }
+  80% { opacity: .5; }
+}
+@keyframes flackern-b {
+  0%, 100% { opacity: .6; }
+  20% { opacity: .45; }
+  31% { opacity: .72; }
+  33% { opacity: .28; }
+  36% { opacity: .68; }
+  64% { opacity: .55; }
+  71% { opacity: .75; }
+  73% { opacity: .4; }
+  75% { opacity: .7; }
+}
+@keyframes glitzern {
+  0%, 100% { opacity: 0; }
+  50% { opacity: .9; }
+}
+.ohne-licht .fenster-1, .ohne-licht .fenster-2,
+.ohne-funken .glitzer-1, .ohne-funken .glitzer-2, .ohne-funken .glitzer-3 { animation: none; opacity: 0; }
 .abdunklung {
   background:
     radial-gradient(ellipse 38rem 26rem at 50% 50%, rgba(12, 12, 12, .55), rgba(12, 12, 12, 0) 70%),
@@ -89,7 +136,7 @@ a:hover { text-decoration: underline; }
     background: url("hintergrund.jpg") 58% 35% / cover no-repeat, var(--bg);
     background: image-set(url("hintergrund.webp") type("image/webp"), url("hintergrund.jpg") type("image/jpeg")) 58% 35% / cover no-repeat, var(--bg);
   }
-  .hintergrund::after { background-position: 58% 35%; }
+  .hintergrund::after, .ebene { background-position: 58% 35%; }
   .abdunklung {
     background:
       radial-gradient(ellipse 22rem 18rem at 50% 50%, rgba(12, 12, 12, .6), rgba(12, 12, 12, 0) 70%),

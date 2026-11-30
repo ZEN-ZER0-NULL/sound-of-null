@@ -330,6 +330,91 @@
     };
   })();
 
+  /* ---------- Kerzenlicht in den Fenstern ---------- */
+
+  // Jedes der ~110 Fenster hat seinen eigenen, zufälligen Flacker-Rhythmus: drei
+  // überlagerte Schwingungen mit eigener Frequenz und Phase, dazu ab und zu ein kurzes,
+  // weiches Absinken wie bei einer Kerzenflamme. Gezeichnet wird ein kleiner Leuchtfleck
+  // pro Fenster aus einem Bildatlas, mit ~20 Bildern pro Sekunde in einfacher Auflösung.
+  var kerzen = (function () {
+    var canvas = $("kerzen");
+    var ctx = canvas && canvas.getContext && canvas.getContext("2d");
+    if (!ctx || !window.fetch) return { aktiv: function () {} };
+    var atlas = new Image(), daten = null, fenster = [];
+    var laeuft = false, rafId = 0, gemalt = 0, bereit = false;
+    var w = 0, h = 0, sk = 1, ox = 0, oy = 0;
+
+    function zufall(a, b) { return a + Math.random() * (b - a); }
+
+    function groesse() {
+      w = window.innerWidth; h = window.innerHeight;
+      // halbe Auflösung reicht für weiches Licht und spart am Handy viel Rechenzeit
+      canvas.width = Math.round(w / 2); canvas.height = Math.round(h / 2);
+      ctx.setTransform(0.5, 0, 0, 0.5, 0, 0);
+      if (!daten) return;
+      // wie background-size: cover, Bild ist im Atlas auf daten.bild skaliert
+      var bw = daten.bild[0], bh = daten.bild[1];
+      var posX = w > 800 ? 0.5 : 0.58, posY = 0.35;
+      sk = Math.max(w / bw, h / bh);
+      ox = (w - bw * sk) * posX; oy = (h - bh * sk) * posY;
+    }
+
+    function male(jetzt) {
+      var t = jetzt / 1000;
+      ctx.clearRect(0, 0, w, h);
+      ctx.globalCompositeOperation = "lighter";
+      for (var i = 0; i < fenster.length; i++) {
+        var f = fenster[i];
+        var v = 0.3 + 0.035 * Math.sin(t * f.f1 + f.p1) + 0.022 * Math.sin(t * f.f2 + f.p2) +
+                0.03 * Math.sin(t * f.f3 + f.p3);
+        if (t > f.dipBis) {
+          if (Math.random() < 0.004) { f.dipVon = t; f.dipBis = t + zufall(0.25, 0.7); }
+        } else {
+          v -= 0.09 * Math.sin(Math.PI * (t - f.dipVon) / (f.dipBis - f.dipVon));
+        }
+        ctx.globalAlpha = Math.max(0, Math.min(1, v));
+        ctx.drawImage(atlas, f.ax, f.ay, f.w, f.h, ox + f.ix * sk, oy + f.iy * sk, f.w * sk, f.h * sk);
+      }
+      ctx.globalAlpha = 1;
+    }
+
+    function schleife(jetzt) {
+      if (!laeuft) return;
+      rafId = requestAnimationFrame(schleife);
+      if (jetzt - gemalt < 66) return;              // ~15 Bilder pro Sekunde, Kerzen sind langsam
+      gemalt = jetzt;
+      male(jetzt);
+    }
+
+    function starten() {
+      if (laeuft && bereit && !rafId) rafId = requestAnimationFrame(schleife);
+    }
+
+    fetch("assets/fenster.json").then(function (r) { return r.json(); }).then(function (d) {
+      daten = d;
+      fenster = d.f.map(function (z) {
+        return {
+          ax: z[0], ay: z[1], w: z[2], h: z[3], ix: z[4], iy: z[5],
+          f1: zufall(3.5, 9), f2: zufall(10, 19), f3: zufall(0.7, 1.9),
+          p1: zufall(0, 7), p2: zufall(0, 7), p3: zufall(0, 7),
+          dipVon: 0, dipBis: 0
+        };
+      });
+      atlas.onload = function () { bereit = true; groesse(); starten(); };
+      atlas.src = "assets/fenster-atlas.jpg";
+    }).catch(function () {});
+
+    window.addEventListener("resize", groesse);
+    groesse();
+    return {
+      aktiv: function (an) {
+        laeuft = an;
+        if (an) starten();
+        else { cancelAnimationFrame(rafId); rafId = 0; ctx.clearRect(0, 0, w, h); }
+      }
+    };
+  })();
+
   /* ---------- Schalter für die Animationen ---------- */
 
   // Jede Animation lässt sich einzeln an- und ausschalten, die Wahl merkt sich der Browser.
@@ -347,6 +432,7 @@
       Object.keys(stand).forEach(function (k) { body.classList.toggle("ohne-" + k, !stand[k]); });
       welle.aktiv(stand.wellen);
       funken.aktiv(stand.funken);
+      kerzen.aktiv(stand.licht);
       Array.prototype.forEach.call(knoepfe, function (b) {
         b.setAttribute("aria-pressed", String(!!stand[b.dataset.effekt]));
       });

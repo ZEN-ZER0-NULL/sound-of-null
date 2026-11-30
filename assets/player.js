@@ -167,7 +167,7 @@
     ];
 
     function groesse() {
-      var dpr = Math.min(window.devicePixelRatio || 1, 2);
+      var dpr = Math.min(window.devicePixelRatio || 1, window.innerWidth < 800 ? 1 : 1.5);   // weiche Formen brauchen keine volle Auflösung, spart Akku und Rechenzeit
       w = window.innerWidth; h = window.innerHeight;
       canvas.width = Math.round(w * dpr); canvas.height = Math.round(h * dpr);
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
@@ -206,13 +206,16 @@
       }
     }
 
+    var gemalt = 0;
     function schleife(jetzt) {
+      requestAnimationFrame(schleife);
+      if (jetzt - gemalt < 33) return;            // ~30 Bilder pro Sekunde reichen für ruhige Wellen
+      gemalt = jetzt;
       var dt = letzte ? Math.min(0.1, (jetzt - letzte) / 1000) : 0;
       letzte = jetzt;
       staerke += (ziel - staerke) * Math.min(1, dt * 0.8);
       zeit += dt * (0.35 + 0.65 * staerke);
       zeichne();
-      requestAnimationFrame(schleife);
     }
 
     window.addEventListener("resize", groesse);
@@ -255,7 +258,7 @@
     pc.fillStyle = g; pc.fillRect(0, 0, 32, 32);
 
     function groesse() {
-      var dpr = Math.min(window.devicePixelRatio || 1, 2);
+      var dpr = Math.min(window.devicePixelRatio || 1, window.innerWidth < 800 ? 1 : 1.5);   // weiche Formen brauchen keine volle Auflösung, spart Akku und Rechenzeit
       w = window.innerWidth; h = window.innerHeight;
       canvas.width = Math.round(w * dpr); canvas.height = Math.round(h * dpr);
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);

@@ -24,6 +24,8 @@ Hier liegen die Songs von **ZEN-ZER0-NULL**, zusammen mit einem eigenen Webplaye
 | **Weiter** | nächster zufälliger Song, oder `→` |
 | **Lautstärke** | Regler darunter, wird gemerkt |
 | **Handy** | Steuerung auch über Sperrbildschirm und Kopfhörertasten |
+| **Regen** | leises Regenrauschen dazuschalten, läuft auch ohne Musik |
+| **Sleeptimer** | Mond antippen: 15, 30, 60 oder 90 Minuten, danach wird es leiser und stoppt |
 | **Animationen** | Zoom, Lichtpunkte, atmendes Licht und Wellen einzeln an- und ausschaltbar, die Wahl wird gemerkt |
 
 Jeder Song läuft einmal, bevor neu gemischt wird. Gebaut aus einfachem HTML, CSS und JavaScript, ohne Abhängigkeiten, ohne Tracking und ohne Build-Schritt. Gehostet auf GitHub Pages.
@@ -42,6 +44,7 @@ Dateinamen sind egal, sie werden im Player nicht angezeigt. Formate und Grenzen 
 sound-of-null/
 ├── index.html      Webplayer
 ├── assets/         Aussehen, Player-Logik mit Wellen, Icon, Banner
+├── klang/         Regenrauschen (selbst erzeugt, frei nutzbar)
 ├── songs/          die Songs (mp3, m4a, ogg, wav, flac)
 ├── songs.json      optional: Songs aus dem Mix nehmen
 └── ANLEITUNG.md    alles zum Pflegen

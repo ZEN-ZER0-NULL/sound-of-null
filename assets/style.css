@@ -249,7 +249,24 @@ a:hover { text-decoration: underline; }
   padding: 0;
   list-style: none;
 }
+.effekte + .effekte { margin-top: -1.25rem; }
+.zahl {
+  position: absolute;
+  top: -.35rem;
+  right: -.45rem;
+  min-width: 1.35rem;
+  padding: 0 .3rem;
+  border-radius: .7rem;
+  color: var(--bg);
+  background: var(--akzent);
+  font-size: .68rem;
+  font-weight: 700;
+  line-height: 1.35rem;
+  text-align: center;
+  text-shadow: none;
+}
 .schalter {
+  position: relative;
   display: grid;
   place-items: center;
   width: 2.5rem;

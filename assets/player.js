@@ -419,6 +419,7 @@
 
   laut.addEventListener("input", function () {
     audio.volume = laut.value / 100;
+    regen.volume = audio.volume;
     fuelle(laut);
     speicher("sound-of-null-lautstaerke", laut.value);
   });
@@ -472,6 +473,86 @@
   audio.addEventListener("play", wach);
   audio.addEventListener("pause", function () { clearTimeout(ruheTimer); body.classList.remove("ruhe"); });
 
+  /* ---------- Regen ---------- */
+
+  // Selbst erzeugtes Regenrauschen (klang/regen.wav, frei nutzbar), läuft als Endlosschleife
+  // und unabhängig von der Musik. Leise abgemischt, weil am iPhone keine Lautstärke
+  // per Webseite einstellbar ist.
+  var regen = new Audio();
+  regen.loop = true;
+  regen.preload = "none";
+  var knopfRegen = $("regen");
+  function regenAn(an) {
+    knopfRegen.setAttribute("aria-pressed", String(an));
+    if (an) {
+      if (!regen.getAttribute("src")) regen.src = "klang/regen.wav";
+      regen.play().catch(function () { regenAn(false); });
+    } else {
+      regen.pause();
+    }
+  }
+  knopfRegen.addEventListener("click", function () {
+    regenAn(knopfRegen.getAttribute("aria-pressed") !== "true");
+  });
+
+  /* ---------- Sleeptimer ---------- */
+
+  // Jeder Tipp schaltet weiter: aus → 15 → 30 → 60 → 90 Minuten → aus.
+  // Am Ende wird leiser geblendet (wo der Browser das erlaubt) und alles pausiert.
+  var STUFEN = [0, 15, 30, 60, 90];
+  var stufe = 0, ende = 0, ausblenden = 0;
+  var knopfTimer = $("timer"), timerText = $("timer-text");
+
+  function timerAnzeigen() {
+    var rest = ende ? Math.max(0, ende - Date.now()) : 0;
+    var min = Math.ceil(rest / 60000);
+    knopfTimer.setAttribute("aria-pressed", String(!!ende));
+    timerText.hidden = !ende;
+    timerText.textContent = min;
+    knopfTimer.title = ende ? "Sleeptimer: noch " + min + " Min." : "Sleeptimer: aus";
+  }
+  function timerAus() {
+    stufe = 0; ende = 0;
+    clearInterval(ausblenden); ausblenden = 0;
+    timerAnzeigen();
+  }
+  function schlafen() {
+    var start = Date.now(), dauer = 20000;
+    var vonMusik = audio.volume, vonRegen = regen.volume;
+    ende = 0; stufe = 0;
+    if (laut.closest(".lautstaerke").hidden) {
+      // iPhone: Lautstärke nicht steuerbar, daher direkt pausieren
+      audio.pause(); regenAn(false); timerAnzeigen();
+      return;
+    }
+    ausblenden = setInterval(function () {
+      var k = Math.min(1, (Date.now() - start) / dauer);
+      audio.volume = vonMusik * (1 - k);
+      regen.volume = vonRegen * (1 - k);
+      if (k >= 1) {
+        clearInterval(ausblenden); ausblenden = 0;
+        audio.pause(); regenAn(false);
+        audio.volume = vonMusik; regen.volume = vonRegen;
+      }
+    }, 200);
+    timerAnzeigen();
+  }
+  function timerPruefen() {
+    if (!ende) return;
+    if (Date.now() >= ende) schlafen(); else timerAnzeigen();
+  }
+  knopfTimer.addEventListener("click", function () {
+    if (ausblenden) { timerAus(); return; }
+    stufe = (stufe + 1) % STUFEN.length;
+    ende = STUFEN[stufe] ? Date.now() + STUFEN[stufe] * 60000 : 0;
+    timerAnzeigen();
+  });
+  // Timer läuft auch bei gesperrtem Bildschirm: timeupdate kommt weiter, solange Ton läuft
+  setInterval(timerPruefen, 5000);
+  audio.addEventListener("timeupdate", timerPruefen);
+  regen.addEventListener("timeupdate", timerPruefen);
+  timerAnzeigen();
+
   /* ---------- Start ---------- */
 
   // iPhone und iPad (alle Browser dort, auch Brave und Chrome) erlauben Webseiten nicht,
@@ -486,6 +567,7 @@
     var v = speicher("sound-of-null-lautstaerke");
     if (v !== null && v !== "") laut.value = v;
     audio.volume = laut.value / 100;
+    regen.volume = audio.volume;
     fuelle(laut);
   }
 

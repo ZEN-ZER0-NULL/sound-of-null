@@ -8,9 +8,12 @@
   <meta name="color-scheme" content="dark">
   <meta name="theme-color" content="#0c0c0c">
   <link rel="stylesheet" href="assets/style.css">
+  <link rel="preload" as="image" href="assets/hintergrund.webp" media="(min-width: 801px)">
+  <link rel="preload" as="image" href="assets/hintergrund-1280.webp" media="(max-width: 800px)">
   <link rel="icon" href="assets/icon.svg" type="image/svg+xml">
 </head>
 <body>
+  <div class="hintergrund" aria-hidden="true"></div>
   <canvas id="welle" aria-hidden="true"></canvas>
 
   <header class="kopf">

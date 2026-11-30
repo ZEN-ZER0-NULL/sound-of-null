@@ -79,4 +79,6 @@ Ist das Repo öffentlich, kann jede Person jeden Song herunterladen, auch ohne d
 
 ## Lizenz ändern
 
-Ohne Lizenzdatei gilt: alle Rechte vorbehalten. Für eine offene Lizenz (z. B. Creative Commons) eine Datei `LICENSE` anlegen und den Hinweis in `README.md` und im Fuß von `index.html` anpassen.
+Alles im Repo steht unter CC BY 4.0 (`LICENSE`). Eine andere Lizenz gilt nur für künftige Uploads, bereits veröffentlichte Songs bleiben unter CC BY 4.0 nutzbar, weil die Lizenz unwiderruflich ist. Zum Wechseln `LICENSE` ersetzen und den Hinweis in `README.md` und im Fuß von `index.html` anpassen.
+
+Lade nur Songs hoch, an denen du alle Rechte hast. Fremde Samples, Beats oder Gesangsspuren dürfen nur rein, wenn deren Lizenz eine Weitergabe unter CC BY erlaubt.

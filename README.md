@@ -46,6 +46,10 @@ sound-of-null/
 └── ANLEITUNG.md    alles zum Pflegen
 ```
 
-## Rechte
+## Lizenz
 
-© ZEN-ZER0-NULL, alle Rechte vorbehalten. Die Songs dürfen hier angehört werden. Weitergabe, Bearbeitung oder andere Nutzung nur mit Erlaubnis.
+Alle Songs und der Player stehen unter **[CC BY 4.0](https://creativecommons.org/licenses/by/4.0/deed.de)** ([Volltext](LICENSE)). Du darfst sie anhören, teilen, remixen, in eigenen Projekten und Videos verwenden, auch kommerziell. Einzige Bedingung: Nenne den Urheber.
+
+So geht die Namensnennung:
+
+> „Songtitel“ von ZEN-ZER0-NULL, https://zen-zer0-null.github.io/sound-of-null/, lizenziert unter CC BY 4.0. Bei Änderungen zusätzlich: „bearbeitet“.

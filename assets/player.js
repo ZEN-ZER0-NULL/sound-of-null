@@ -340,7 +340,7 @@
     canvas.addEventListener("webglcontextlost", function (e) { e.preventDefault(); canvas.classList.remove("bereit"); });
     window.addEventListener("resize", groesse);
     groesse();
-    bild.src = schmal ? "assets/hintergrund-1280.webp" : "assets/hintergrund.webp";
+    bild.src = "assets/hintergrund.webp";
 
     return { setze: function (v) { ziel = v; } };
   })();
